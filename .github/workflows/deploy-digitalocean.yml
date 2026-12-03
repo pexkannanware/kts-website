@@ -1,0 +1,94 @@
+name: Deploy DigitalOcean
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kts-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Same Droplet as kannanware, divine-will, keaasglobal and kapplabs.
+      DO_HOST: 178.128.102.157
+      DO_USER: root
+      SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate deployment settings and script
+        run: |
+          if [[ ! "$SITE_DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; then
+            echo "::error::Set the SITE_DOMAIN Actions variable (e.g. example.com). See DEPLOY.md."
+            exit 1
+          fi
+          python3 -m unittest discover -s tests -v
+          bash -n scripts/deploy-droplet.sh
+          shellcheck scripts/deploy-droplet.sh
+          touch .env
+          docker compose -f docker-compose.production.yml config --quiet
+      - name: Build amd64 production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          build-args: |
+            DEPLOY_REVISION=${{ github.sha }}
+            NEXT_PUBLIC_SITE_URL=https://${{ vars.SITE_DOMAIN }}
+            NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+            NEXT_PUBLIC_CONTACT_PHONE=${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+            NEXT_PUBLIC_WHATSAPP_NUMBER=${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+            NEXT_PUBLIC_CAMPUS_ADDRESS=${{ vars.NEXT_PUBLIC_CAMPUS_ADDRESS }}
+            NEXT_PUBLIC_CAMPUS_MAP_URL=${{ vars.NEXT_PUBLIC_CAMPUS_MAP_URL }}
+            NEXT_PUBLIC_LINKEDIN_URL=${{ vars.NEXT_PUBLIC_LINKEDIN_URL }}
+            NEXT_PUBLIC_INSTAGRAM_URL=${{ vars.NEXT_PUBLIC_INSTAGRAM_URL }}
+            NEXT_PUBLIC_YOUTUBE_URL=${{ vars.NEXT_PUBLIC_YOUTUBE_URL }}
+            NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING=${{ vars.NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING }}
+            NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING=${{ vars.NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING }}
+            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+          tags: kts:${{ github.sha }}
+          outputs: type=docker,dest=/tmp/kts.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Prepare verified SSH connection
+        env:
+          DEPLOY_KEY: ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DO_SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/kts"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -f "$HOME/.ssh/kts" >/dev/null
+          ssh-keygen -F "$DO_HOST" -f "$HOME/.ssh/known_hosts" >/dev/null
+          cat > "$HOME/.ssh/config" <<CONFIG
+          Host kts-droplet
+            HostName $DO_HOST
+            User $DO_USER
+            IdentityFile ~/.ssh/kts
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+          CONFIG
+      - name: Transfer and deploy
+        run: |
+          release="/var/www/kts/releases/$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gzip -1 /tmp/kts.tar
+          # shellcheck disable=SC2029
+          ssh kts-droplet "mkdir -p '$release'"
+          scp /tmp/kts.tar.gz "kts-droplet:$release/image.tar.gz"
+          scp docker-compose.production.yml scripts/deploy-droplet.sh "kts-droplet:$release/"
+          # shellcheck disable=SC2029
+          ssh kts-droplet "bash '$release/deploy-droplet.sh' '$release' '$GITHUB_SHA' '$SITE_DOMAIN'"
+      - name: Remove runner SSH credentials
+        if: always()
+        run: rm -f "$HOME/.ssh/kts"

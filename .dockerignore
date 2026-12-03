@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.vercel
+.env*
+!.env.example
+.git
+*.log
+*.tsbuildinfo
+old-site-backup-*.tar.gz
+tests
+.github

@@ -1,0 +1,37 @@
+# Manual / first-time build on the Droplet (CI uses docker-compose.production.yml instead).
+# Build-time NEXT_PUBLIC_* values and runtime secrets both come from ./.env (see .env.example).
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+        NEXT_PUBLIC_CAMPUS_ADDRESS: ${NEXT_PUBLIC_CAMPUS_ADDRESS:-}
+        NEXT_PUBLIC_CAMPUS_MAP_URL: ${NEXT_PUBLIC_CAMPUS_MAP_URL:-}
+        NEXT_PUBLIC_LINKEDIN_URL: ${NEXT_PUBLIC_LINKEDIN_URL:-}
+        NEXT_PUBLIC_INSTAGRAM_URL: ${NEXT_PUBLIC_INSTAGRAM_URL:-}
+        NEXT_PUBLIC_YOUTUBE_URL: ${NEXT_PUBLIC_YOUTUBE_URL:-}
+        NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING: ${NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING:-}
+        NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING: ${NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING:-}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+    image: kts:latest
+    container_name: kts-web
+    restart: unless-stopped
+    env_file: .env
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    # No host ports published — reached only via kannanware's nginx,
+    # which proxies to this container by name over the shared network below.
+    networks:
+      - shared_web
+
+networks:
+  shared_web:
+    external: true

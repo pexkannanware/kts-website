@@ -1,0 +1,23 @@
+name: kts
+services:
+  web:
+    image: kts:latest
+    container_name: kts-web
+    restart: unless-stopped
+    # Runtime secrets (mail transport, recipients). Lives only on the Droplet at /var/www/kts/.env.
+    env_file: .env
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(async r => { const b = await r.json(); if (!r.ok || b.status !== 'ok' || b.revision !== process.env.DEPLOY_REVISION) process.exit(1); }).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - shared_web
+networks:
+  shared_web:
+    external: true

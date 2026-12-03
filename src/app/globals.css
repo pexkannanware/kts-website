@@ -1,0 +1,470 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   KTS brand system — vibrant, premium, international.
+
+   Royal Indigo    #29265F  structure: dark surfaces, headings
+   Electric Violet #8068E8  interaction: links, highlights, focus
+   Tangerine       #FF795F  energy: primary calls to action
+   Warm Yellow     #F3C96B  warmth: highlights, colour blocks
+   Warm Ivory      #F7F5F0  page background
+   Ink             #242437  body text
+
+   Contrast rules (audience 25–65):
+   - Tangerine and Yellow are fills; text placed on them is Ink.
+   - On light surfaces, violet text uses violet-700 and tangerine text
+     uses tangerine-700, both AA.
+   - On Indigo, light text uses white, violet-300 or yellow.
+------------------------------------------------------------------- */
+@theme {
+  --color-indigo: #29265f;
+  --color-indigo-950: #15132f;
+  --color-indigo-900: #1d1a47;
+  --color-indigo-800: #353172;
+  --color-indigo-700: #463f93;
+
+  --color-violet: #8068e8;
+  --color-violet-300: #c2b6f7;
+  --color-violet-700: #5a43c9;
+  --color-violet-100: #e9e4fd;
+  --color-violet-50: #f4f1fe;
+
+  --color-tangerine: #ff795f;
+  --color-tangerine-300: #ffb3a3;
+  --color-tangerine-700: #c2412b;
+  --color-tangerine-100: #ffe4dc;
+  --color-tangerine-50: #fff4f0;
+
+  --color-sun: #f3c96b;
+  --color-sun-300: #f8dfa5;
+  --color-sun-800: #7a5410;
+  --color-sun-100: #fbefcf;
+  --color-sun-50: #fdf8ea;
+
+  --color-paper: #f7f5f0;
+  --color-ink: #242437;
+  --color-body: #45455e;
+  --color-muted: #6a6a82;
+  --color-line: #e5e0d4;
+
+  /* Headings: Poppins (the "serif" token name is kept for existing classes). */
+  --font-serif: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    font-size: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h4 {
+    font-weight: 600;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  [id] {
+    scroll-margin-top: 7rem;
+  }
+}
+
+@layer components {
+  /* A short violet rule used above section headings, echoing the lines in the logo. */
+  .rule {
+    display: inline-block;
+    width: 2.75rem;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-tangerine), var(--color-violet));
+  }
+
+  /* Prose for long-form pages such as the privacy notice. */
+  .prose-kts h2 {
+    font-size: 1.6rem;
+    margin-top: 2.5rem;
+    color: var(--color-indigo);
+  }
+  .prose-kts p {
+    margin-top: 0.75rem;
+    color: var(--color-body);
+  }
+  .prose-kts a {
+    color: var(--color-violet-700);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Faint laurel-ring motif for dark surfaces. */
+  .ring-motif {
+    background-image:
+      radial-gradient(circle at 88% 12%, rgb(128 104 232 / 0.35), transparent 42%),
+      radial-gradient(circle at 8% 100%, rgb(255 121 95 / 0.18), transparent 40%);
+  }
+
+  /* ---------- Gradient buttons ---------- */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-size: 200% 100%;
+    background-position: 0% 0%;
+    transition:
+      background-position 0.5s ease,
+      transform 0.2s ease,
+      box-shadow 0.3s ease;
+  }
+  .btn::after {
+    /* light sweep on hover */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .btn:hover {
+    background-position: 100% 0%;
+    transform: translateY(-2px);
+  }
+  .btn:hover::after {
+    transform: translateX(120%);
+  }
+  /* Warm Yellow pill: the call to action on dark surfaces (Ink text, 11:1). */
+  .btn-accent {
+    color: var(--color-ink);
+    background-image: linear-gradient(120deg, #ffe39a 0%, #f3c96b 45%, #f0b44e 70%, #ffe39a 100%);
+    box-shadow:
+      0 12px 30px -12px rgb(243 201 107 / 0.75),
+      inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+  .btn-accent:hover {
+    box-shadow:
+      0 18px 40px -12px rgb(243 201 107 / 0.95),
+      inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+  /* Bright violet gradient pill, white text (AA across the gradient). */
+  .btn-violet {
+    color: #fff;
+    background-image: linear-gradient(120deg, #4a33b8 0%, #6d55e6 50%, #5a43c9 75%, #4a33b8 100%);
+    box-shadow:
+      0 12px 30px -12px rgb(109 85 230 / 0.75),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .btn-violet:hover {
+    box-shadow:
+      0 18px 40px -12px rgb(109 85 230 / 0.95),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .btn-indigo {
+    color: #fff;
+    background-image: linear-gradient(120deg, #3a3487 0%, #29265f 45%, #1d1a47 75%, #3a3487 100%);
+    box-shadow:
+      0 12px 30px -14px rgb(41 38 95 / 0.9),
+      inset 0 1px 0 rgb(255 255 255 / 0.15);
+  }
+  .btn-indigo:hover {
+    box-shadow:
+      0 18px 40px -14px rgb(41 38 95 / 1),
+      inset 0 1px 0 rgb(255 255 255 / 0.15);
+  }
+  .btn-glass {
+    color: #fff;
+    background-image: linear-gradient(120deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.16));
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .btn-glass:hover {
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+  }
+
+  /* ---------- Gradient text ---------- */
+  .text-gradient {
+    background-image: linear-gradient(100deg, #ffe39a 0%, #f3c96b 40%, #ffb27a 70%, #ffe39a 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+  .text-gradient-deep {
+    background-image: linear-gradient(100deg, #4a33b8 0%, #6d55e6 60%, #8068e8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Gradient hairline border (use on an element with a background). */
+  .border-gradient {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--card-bg, #fff), var(--card-bg, #fff)) padding-box,
+      linear-gradient(140deg, #8068e8, rgb(128 104 232 / 0.15) 45%, #29265f) border-box;
+  }
+
+  /* Hero backdrop: deep indigo with violet aurora and a fine dot grid. */
+  .hero-bg {
+    background-color: #1d1a47;
+    background-image:
+      radial-gradient(55% 60% at 82% 25%, rgb(128 104 232 / 0.55), transparent 70%),
+      radial-gradient(40% 45% at 100% 100%, rgb(255 121 95 / 0.28), transparent 70%),
+      radial-gradient(45% 50% at 0% 100%, rgb(243 201 107 / 0.12), transparent 70%),
+      linear-gradient(160deg, #353172 0%, #29265f 45%, #1d1a47 100%);
+  }
+  .dot-grid {
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 70% at 60% 40%, #000 30%, transparent 80%);
+  }
+
+  /* Light hero: soft lavender with warm and violet glows. */
+  .hero-light {
+    background-color: #f6f4fd;
+    background-image:
+      radial-gradient(circle at 0% 0%, rgb(243 201 107 / 0.22), transparent 32%),
+      radial-gradient(circle at 100% 15%, rgb(128 104 232 / 0.2), transparent 42%),
+      linear-gradient(180deg, #f6f4fd 0%, #ffffff 100%);
+  }
+
+  /* Premium dark card used for course modules. */
+  .module-card {
+    background:
+      radial-gradient(circle at 88% 0%, rgb(128 104 232 / 0.38), transparent 45%),
+      linear-gradient(160deg, #2f2b72 0%, #1d1a47 55%, #15132f 100%);
+    box-shadow: 0 30px 60px -32px rgb(21 19 47 / 0.75);
+  }
+
+  /* Full-bleed gradient band (indigo → violet) with glass cards. */
+  .band-gradient {
+    background:
+      radial-gradient(circle at 92% 0%, rgb(128 104 232 / 0.55), transparent 40%),
+      radial-gradient(circle at 8% 100%, rgb(243 201 107 / 0.14), transparent 40%),
+      linear-gradient(135deg, #15132f 0%, #29265f 45%, #4a3bb0 100%);
+  }
+  .glass-card {
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  /* Gradient icon tile; colour comes from the accent class. */
+  .icon-grad {
+    background-image: var(--accent-grad);
+    color: var(--accent-on);
+    box-shadow: 0 12px 24px -12px var(--accent);
+  }
+
+  /* Arch frame for hero photography — echoes a classical doorway. */
+  .arch {
+    border-radius: 999px 999px 28px 28px;
+  }
+
+  /* Entrance animation for hero content. */
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .float-slow {
+    animation: float 6s ease-in-out infinite;
+    animation-delay: var(--d, 0ms);
+  }
+  .spin-slow {
+    animation: spin 22s linear infinite;
+  }
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  .pulse-ring {
+    animation: pulse-ring 2.4s ease-out infinite;
+  }
+
+  /* Scroll-driven reveal. Only when motion is welcome and the browser
+     supports it; otherwise content is simply shown. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+  }
+}
+
+/* Programme accents: one colour per programme area. */
+.accent-violet { --accent: #8068e8; --accent-ink: #5a43c9; --accent-soft: #f4f1fe; --accent-on: #fff; --accent-grad: linear-gradient(135deg, #4a33b8, #8f7cf5); }
+.accent-tangerine { --accent: #ff795f; --accent-ink: #c2412b; --accent-soft: #fff4f0; --accent-on: #242437; --accent-grad: linear-gradient(135deg, #ff6a4d, #ffa98f); }
+.accent-sun { --accent: #f3c96b; --accent-ink: #7a5410; --accent-soft: #fdf8ea; --accent-on: #242437; --accent-grad: linear-gradient(135deg, #f0b44e, #ffe39a); }
+.accent-indigo { --accent: #29265f; --accent-ink: #29265f; --accent-soft: #eeedf6; --accent-on: #fff; --accent-grad: linear-gradient(135deg, #1d1a47, #4a44a0); }
+
+/* Courses dropdown */
+.dropdown-in {
+  animation: dropdown-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- "Our approach" staircase ---------- */
+.stair-inner {
+  position: relative;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stair-inner:hover {
+  transform: translateY(-4px);
+}
+.stair-top {
+  /* the lit tread of the step, seen from slightly above */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 20px;
+  background: linear-gradient(to top, rgb(255 179 163 / 0.65), rgb(128 104 232 / 0.08));
+  clip-path: polygon(0 100%, 100% 100%, 100% 0, 3% 0);
+}
+.stair-front {
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(180deg, rgb(62 56 138 / 0.95), rgb(27 25 64 / 0.97) 72%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 196 170 / 0.95),
+    inset 0 0 0 1px rgb(128 104 232 / 0.35),
+    0 28px 50px -28px rgb(0 0 0 / 0.85),
+    0 0 46px -16px rgb(128 104 232 / 0.55);
+  transition: box-shadow 0.45s ease;
+}
+.stair-inner:hover .stair-front {
+  box-shadow:
+    inset 0 2px 0 rgb(240 237 254 / 1),
+    inset 0 0 0 1px rgb(128 104 232 / 0.6),
+    0 34px 60px -28px rgb(0 0 0 / 0.9),
+    0 0 60px -10px rgb(128 104 232 / 0.8);
+}
+.flag-wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: flag-wave 3.2s ease-in-out infinite;
+}
+@keyframes flag-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-5deg) scaleX(0.93); }
+}
+
+/* Entrance: steps rise one after another, then the arrow draws and the flag appears.
+   Only armed by JS when motion is welcome. */
+.stairs[data-armed] .stair {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 160ms + 100ms);
+}
+.stairs[data-armed][data-in] .stair {
+  opacity: 1;
+  transform: none;
+}
+.stairs[data-armed] .arrow-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.9s;
+}
+.stairs[data-armed][data-in] .arrow-line {
+  stroke-dashoffset: 0;
+}
+.stairs[data-armed] .arrow-head,
+.stairs[data-armed] .stair-flag {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s ease 2.1s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 2.1s;
+}
+.stairs[data-armed][data-in] .arrow-head,
+.stairs[data-armed][data-in] .stair-flag {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page entrance: content settles down from the top on every navigation.
+   "backwards" fill leaves no transform behind once finished. */
+.page-enter {
+  animation: page-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(-28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shimmer {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 0%; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 121 95 / 0.65); }
+  100% { box-shadow: 0 0 0 10px rgb(255 121 95 / 0); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
