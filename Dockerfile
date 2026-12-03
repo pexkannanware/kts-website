@@ -9,7 +9,7 @@ RUN npm ci
 
 # Public (non-secret) settings are inlined into the prerendered pages at build time,
 # so they must be present here — not only in the runtime .env.
-ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_URL=https://ktsfinishingschool.com
 ARG NEXT_PUBLIC_CONTACT_EMAIL
 ARG NEXT_PUBLIC_CONTACT_PHONE
 ARG NEXT_PUBLIC_WHATSAPP_NUMBER

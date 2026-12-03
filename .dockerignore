@@ -8,5 +8,4 @@ out
 *.log
 *.tsbuildinfo
 old-site-backup-*.tar.gz
-tests
 .github

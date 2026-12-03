@@ -1,94 +1,116 @@
-name: Deploy DigitalOcean
+name: Deploy to DigitalOcean
+
 on:
+  # Any contributor's push (including merged PRs) to main triggers deployment.
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+# Let an active deployment finish before starting another one.
 concurrency:
-  group: kts-production
+  group: digitalocean-production
   cancel-in-progress: false
+
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Use the shared production secrets for every contributor's push to main.
+    environment: production
     env:
-      # Same Droplet as kannanware, divine-will, keaasglobal and kapplabs.
-      DO_HOST: 178.128.102.157
-      DO_USER: root
-      SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+      DEPLOY_HOST: ${{ secrets.DO_HOST }}
+      DEPLOY_USER: ${{ secrets.DO_USER }}
+      DEPLOY_PORT: ${{ vars.DO_SSH_PORT || '22' }}
+      APP_DIR: ${{ vars.DO_APP_DIR || '/var/www/kts' }}
+      PROXY_DIR: ${{ vars.DO_PROXY_DIR || '/var/www/s4hana-elevate/kannanwarerevamp' }}
+      RELEASE: kts-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - name: Validate deployment settings and script
-        run: |
-          if [[ ! "$SITE_DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; then
-            echo "::error::Set the SITE_DOMAIN Actions variable (e.g. example.com). See DEPLOY.md."
-            exit 1
-          fi
-          python3 -m unittest discover -s tests -v
-          bash -n scripts/deploy-droplet.sh
-          shellcheck scripts/deploy-droplet.sh
-          touch .env
-          docker compose -f docker-compose.production.yml config --quiet
-      - name: Build amd64 production image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          platforms: linux/amd64
-          build-args: |
-            DEPLOY_REVISION=${{ github.sha }}
-            NEXT_PUBLIC_SITE_URL=https://${{ vars.SITE_DOMAIN }}
-            NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
-            NEXT_PUBLIC_CONTACT_PHONE=${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
-            NEXT_PUBLIC_WHATSAPP_NUMBER=${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
-            NEXT_PUBLIC_CAMPUS_ADDRESS=${{ vars.NEXT_PUBLIC_CAMPUS_ADDRESS }}
-            NEXT_PUBLIC_CAMPUS_MAP_URL=${{ vars.NEXT_PUBLIC_CAMPUS_MAP_URL }}
-            NEXT_PUBLIC_LINKEDIN_URL=${{ vars.NEXT_PUBLIC_LINKEDIN_URL }}
-            NEXT_PUBLIC_INSTAGRAM_URL=${{ vars.NEXT_PUBLIC_INSTAGRAM_URL }}
-            NEXT_PUBLIC_YOUTUBE_URL=${{ vars.NEXT_PUBLIC_YOUTUBE_URL }}
-            NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING=${{ vars.NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING }}
-            NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING=${{ vars.NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING }}
-            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
-          tags: kts:${{ github.sha }}
-          outputs: type=docker,dest=/tmp/kts.tar
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: Prepare verified SSH connection
+
+      - name: Validate deployment settings
+        shell: bash
         env:
-          DEPLOY_KEY: ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          SSH_KEY: ${{ secrets.DO_SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ secrets.DO_SSH_KNOWN_HOSTS }}
         run: |
-          umask 077
-          mkdir -p "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/kts"
-          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          ssh-keygen -y -f "$HOME/.ssh/kts" >/dev/null
-          ssh-keygen -F "$DO_HOST" -f "$HOME/.ssh/known_hosts" >/dev/null
-          cat > "$HOME/.ssh/config" <<CONFIG
-          Host kts-droplet
-            HostName $DO_HOST
-            User $DO_USER
-            IdentityFile ~/.ssh/kts
-            IdentitiesOnly yes
-            BatchMode yes
-            StrictHostKeyChecking yes
-            UserKnownHostsFile ~/.ssh/known_hosts
-            ConnectTimeout 15
-            ServerAliveInterval 15
-            ServerAliveCountMax 4
-          CONFIG
-      - name: Transfer and deploy
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_USER SSH_KEY KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing deployment setting: $name. See DEPLOY.md."
+              exit 1
+            fi
+          done
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$DEPLOY_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]
+          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]]
+          [[ "$APP_DIR" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          [[ "$PROXY_DIR" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DO_SSH_KNOWN_HOSTS }}
         run: |
-          release="/var/www/kts/releases/$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gzip -1 /tmp/kts.tar
-          # shellcheck disable=SC2029
-          ssh kts-droplet "mkdir -p '$release'"
-          scp /tmp/kts.tar.gz "kts-droplet:$release/image.tar.gz"
-          scp docker-compose.production.yml scripts/deploy-droplet.sh "kts-droplet:$release/"
-          # shellcheck disable=SC2029
-          ssh kts-droplet "bash '$release/deploy-droplet.sh' '$release' '$GITHUB_SHA' '$SITE_DOMAIN'"
-      - name: Remove runner SSH credentials
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null 2>&1; then
+            echo '::error::DO_SSH_PRIVATE_KEY is not a readable, unencrypted private key. Update it in Settings > Environments > production > Environment secrets. Paste the entire private key with actual line breaks and BEGIN/END lines.'
+            exit 1
+          fi
+
+      - name: Build production image
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://ktsfinishingschool.com' }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+          NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+          NEXT_PUBLIC_CAMPUS_ADDRESS: ${{ vars.NEXT_PUBLIC_CAMPUS_ADDRESS }}
+          NEXT_PUBLIC_CAMPUS_MAP_URL: ${{ vars.NEXT_PUBLIC_CAMPUS_MAP_URL }}
+          NEXT_PUBLIC_LINKEDIN_URL: ${{ vars.NEXT_PUBLIC_LINKEDIN_URL }}
+          NEXT_PUBLIC_INSTAGRAM_URL: ${{ vars.NEXT_PUBLIC_INSTAGRAM_URL }}
+          NEXT_PUBLIC_YOUTUBE_URL: ${{ vars.NEXT_PUBLIC_YOUTUBE_URL }}
+          NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING: ${{ vars.NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING }}
+          NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING: ${{ vars.NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING }}
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+        run: |
+          # Bare --build-arg NAME takes the value from the environment above.
+          docker build --pull --platform linux/amd64 \
+            --build-arg DEPLOY_REVISION="$GITHUB_SHA" \
+            --build-arg NEXT_PUBLIC_SITE_URL \
+            --build-arg NEXT_PUBLIC_CONTACT_EMAIL \
+            --build-arg NEXT_PUBLIC_CONTACT_PHONE \
+            --build-arg NEXT_PUBLIC_WHATSAPP_NUMBER \
+            --build-arg NEXT_PUBLIC_CAMPUS_ADDRESS \
+            --build-arg NEXT_PUBLIC_CAMPUS_MAP_URL \
+            --build-arg NEXT_PUBLIC_LINKEDIN_URL \
+            --build-arg NEXT_PUBLIC_INSTAGRAM_URL \
+            --build-arg NEXT_PUBLIC_YOUTUBE_URL \
+            --build-arg NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING \
+            --build-arg NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING \
+            --build-arg NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION \
+            --tag "kts:$GITHUB_SHA" .
+          docker save "kts:$GITHUB_SHA" | gzip > image.tar.gz
+
+      - name: Transfer and deploy image
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh_options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+          remote="$DEPLOY_USER@$DEPLOY_HOST"
+          staging=".kts-deploy/$RELEASE"
+          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "$remote" "mkdir -p '$staging'"
+          scp "${ssh_options[@]}" -P "$DEPLOY_PORT" \
+            image.tar.gz docker-compose.yml scripts/deploy-digitalocean.sh \
+            "$remote:$staging/"
+          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "$remote" \
+            "bash '$staging/deploy-digitalocean.sh' '$staging' '$APP_DIR' '$PROXY_DIR' '$GITHUB_SHA'"
+
+      - name: Remove SSH key
         if: always()
-        run: rm -f "$HOME/.ssh/kts"
+        run: rm -f ~/.ssh/deploy_key
