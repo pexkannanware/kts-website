@@ -8,7 +8,7 @@ the enquiry form posts to `/api/enquiry`, which sends email server-side.
 It shares only two things with the other sites: the public IP, and the front-door nginx (inside
 kannanware's `web` container) that owns ports 80/443 and routes by domain name.
 
-Throughout, replace `KTS_DOMAIN` with the real domain (e.g. `example.com`).
+Domain: `ktsfinishingschool.com` (plus `www.`).
 
 | Setting | Value |
 | --- | --- |
@@ -45,7 +45,7 @@ cd /var/www
 git clone https://github.com/<org>/<kts-repo>.git kts
 cd kts
 cp .env.example .env && chmod 600 .env
-nano .env        # fill in mail settings and NEXT_PUBLIC_SITE_URL=https://KTS_DOMAIN
+nano .env        # fill in mail settings and NEXT_PUBLIC_SITE_URL=https://ktsfinishingschool.com
 ```
 
 ### 2) Shared Docker network
@@ -65,8 +65,8 @@ Not reachable from the internet yet — no host port is published and no nginx r
 
 ### 4) DNS
 
-At the DNS provider for `KTS_DOMAIN`, add `A` records for `KTS_DOMAIN` and `www.KTS_DOMAIN`
-pointing at `178.128.102.157`. Wait for `dig KTS_DOMAIN` to show it.
+At the DNS provider for `ktsfinishingschool.com`, add `A` records for `ktsfinishingschool.com` and `www.ktsfinishingschool.com`
+pointing at `178.128.102.157`. Wait for `dig ktsfinishingschool.com` to show it.
 
 ### 5) Add an HTTP-only route to the shared nginx (for the certificate challenge)
 
@@ -78,7 +78,7 @@ leaving everything else alone:
 server {
     listen 80;
     listen [::]:80;
-    server_name KTS_DOMAIN www.KTS_DOMAIN;
+    server_name ktsfinishingschool.com www.ktsfinishingschool.com;
 
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -109,7 +109,7 @@ docker compose exec web nginx -t
 docker compose exec web nginx -s reload
 ```
 
-Check `http://KTS_DOMAIN` loads over plain HTTP.
+Check `http://ktsfinishingschool.com` loads over plain HTTP.
 
 ### 6) Issue the SSL certificate
 
@@ -118,7 +118,7 @@ Reuses kannanware's `certbot` sidecar and shared `letsencrypt` / `certbot-webroo
 ```bash
 cd /var/www/s4hana-elevate/kannanwarerevamp
 docker compose exec certbot certbot certonly --webroot -w /var/www/certbot \
-  -d KTS_DOMAIN -d www.KTS_DOMAIN
+  -d ktsfinishingschool.com -d www.ktsfinishingschool.com
 ```
 
 ### 7) Switch the nginx block to HTTPS
@@ -130,7 +130,7 @@ exists — `nginx -t` would fail and the reload would be refused for **every** s
 server {
     listen 80;
     listen [::]:80;
-    server_name KTS_DOMAIN www.KTS_DOMAIN;
+    server_name ktsfinishingschool.com www.ktsfinishingschool.com;
 
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -138,17 +138,17 @@ server {
     }
 
     location / {
-        return 301 https://KTS_DOMAIN$request_uri;
+        return 301 https://ktsfinishingschool.com$request_uri;
     }
 }
 
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name KTS_DOMAIN www.KTS_DOMAIN;
+    server_name ktsfinishingschool.com www.ktsfinishingschool.com;
 
-    ssl_certificate /etc/letsencrypt/live/KTS_DOMAIN/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/KTS_DOMAIN/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/ktsfinishingschool.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ktsfinishingschool.com/privkey.pem;
     ssl_session_cache shared:SSL:10m;
     ssl_session_timeout 10m;
 
@@ -169,8 +169,8 @@ proxy's 12h nginx reload already cover every cert in the shared `letsencrypt` vo
 ### 8) Verify
 
 ```bash
-curl -I https://KTS_DOMAIN
-curl https://KTS_DOMAIN/api/health
+curl -I https://ktsfinishingschool.com
+curl https://ktsfinishingschool.com/api/health
 curl -I https://kannanware.com https://thedivinewill.in https://keaasglobal.com https://kapplabs.com
 ```
 
