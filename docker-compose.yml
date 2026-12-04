@@ -1,0 +1,41 @@
+services:
+  web:
+    build:
+      context: .
+      # Public values are baked in at build time. CI passes them from GitHub Actions
+      # variables; for a manual build they can come from the shell or ./.env.
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ktsfinishingschool.com}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+        NEXT_PUBLIC_CAMPUS_ADDRESS: ${NEXT_PUBLIC_CAMPUS_ADDRESS:-}
+        NEXT_PUBLIC_CAMPUS_MAP_URL: ${NEXT_PUBLIC_CAMPUS_MAP_URL:-}
+        NEXT_PUBLIC_LINKEDIN_URL: ${NEXT_PUBLIC_LINKEDIN_URL:-}
+        NEXT_PUBLIC_INSTAGRAM_URL: ${NEXT_PUBLIC_INSTAGRAM_URL:-}
+        NEXT_PUBLIC_YOUTUBE_URL: ${NEXT_PUBLIC_YOUTUBE_URL:-}
+        NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING: ${NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING:-}
+        NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING: ${NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING:-}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+    image: kts:latest
+    container_name: kts-web
+    restart: unless-stopped
+    # Mail settings for the enquiry form (see .env.example). Optional so the site
+    # starts without it; the form answers 503 until it is filled in.
+    env_file:
+      - path: .env
+        required: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    # No host ports published — reached only via kannanware's nginx,
+    # which proxies to this container by name over the shared network below.
+    networks:
+      - shared_web
+
+networks:
+  shared_web:
+    external: true

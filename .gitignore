@@ -43,3 +43,7 @@ next-env.d.ts
 # env & vercel
 .env*
 .vercel
+
+# local backup archive
+old-site-backup-*.tar.gz
+!.env.example
