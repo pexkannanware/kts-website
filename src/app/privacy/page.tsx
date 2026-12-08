@@ -41,8 +41,8 @@ export default function PrivacyPage() {
             </p>
             <h2>Retention and security</h2>
             <p>
-              Enquiries are delivered to our admissions team by email and kept only for as long as needed to respond and to follow up on your
-              request. We take reasonable measures to protect the information you share.
+              Enquiries are saved to a private Google Sheet that only our admissions team can open, and kept only for as long as needed to
+              respond and to follow up on your request. We take reasonable measures to protect the information you share.
             </p>
             <h2>Contact</h2>
             <p>
