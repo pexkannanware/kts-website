@@ -127,7 +127,7 @@ export default function HomePage() {
               <Link
                 key={a.id}
                 href={`/who-we-serve#${a.id}`}
-                className={cx(`accent-${a.accent}`, "reveal group relative isolate flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] p-6 text-white")}
+                className={cx(`accent-${a.accent}`, "reveal group relative isolate flex min-h-[430px] flex-col overflow-hidden rounded-[28px] p-6 text-white")}
               >
                 <Image
                   src={a.image}
@@ -139,14 +139,16 @@ export default function HomePage() {
                 />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-indigo-950 via-indigo-950/55 to-transparent" aria-hidden />
                 <span className="absolute inset-x-0 top-0 h-2 bg-[var(--accent)]" aria-hidden />
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-on)]">
+                <span className="absolute left-6 top-6 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-on)]">
                   <Icon name={a.icon} size={22} />
                 </span>
-                <h3 className="mt-4 text-[1.6rem] text-white">{a.title}</h3>
-                <p className="mt-1 text-white/85">{a.tagline}</p>
-                <span className="mt-4 inline-flex items-center gap-2 font-semibold text-sun">
-                  Find your programme <Arrow className="transition-transform group-hover:translate-x-1" />
-                </span>
+                <div className="mt-auto">
+                  <h3 className="min-h-[76px] text-[1.6rem] leading-tight text-white">{a.title}</h3>
+                  <p className="mt-1 min-h-[52px] text-white/85">{a.tagline}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 font-semibold text-sun">
+                    Find your programme <Arrow className="transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>

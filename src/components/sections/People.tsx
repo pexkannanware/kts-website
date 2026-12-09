@@ -49,7 +49,7 @@ export default function People({ id = "people", compact = false }: { id?: string
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
               <span className="h-[3px] w-8 rounded-full bg-tangerine" aria-hidden />
-              <h3 className="font-sans text-lg font-bold uppercase tracking-[0.14em] text-indigo">Gurus &amp; trainers</h3>
+              <h3 className="font-sans text-lg font-bold uppercase tracking-[0.14em] text-indigo">Gurus</h3>
             </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-3">
               {gurus.map((g, i) => (
@@ -70,6 +70,7 @@ export default function People({ id = "people", compact = false }: { id?: string
                     <p className="mt-2 inline-flex rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-bold text-[var(--accent-ink)] ring-1 ring-[var(--accent)]/40">
                       {g.role}
                     </p>
+                    <p className="mt-2 text-sm leading-snug text-body">{g.expertise}</p>
                   </div>
                 </article>
               ))}

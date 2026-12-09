@@ -51,6 +51,7 @@ export const metadata: Metadata = {
   category: "education",
   formatDetection: { telephone: true, email: true, address: true },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  googleVerification: "google-site-verification-code",
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -61,9 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   alternates: { canonical: "/" },
-  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
-    : {}),
+  verification: { google: "google-site-verification-code" },
   other: {
     "geo.region": site.location.regionCode,
     "geo.placename": site.location.city,

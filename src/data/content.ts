@@ -181,9 +181,9 @@ export const leadership = [
 ];
 
 export const gurus = [
-  { name: "Senthamarai Kannan", role: "Guru · Trainer", photo: "senthamaraiKannan" as const },
-  { name: "Loganathan", role: "Guru · Trainer", photo: "loganathan" as const },
-  { name: "Sivaranjani", role: "Guru · Trainer", photo: "sivaranjani" as const },
+  { name: "Senthamarai Kannan", role: "Guru", expertise: "SAP - Finance/Controlling", photo: "senthamaraiKannan" as const },
+  { name: "Loganathan", role: "Guru", expertise: "SAP - Plant Maintenance", photo: "loganathan" as const },
+  { name: "Sivaranjani", role: "Guru", expertise: "SAP - Treasury and Risk Management", photo: "sivaranjani" as const },
 ];
 
 /* ---------------- Selection & transformation (career-stage programmes) ---------------- */

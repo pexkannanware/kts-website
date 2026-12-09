@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
-    qualities: [70, 80],
+    qualities: [70, 80, 85],
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
