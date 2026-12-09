@@ -7,8 +7,9 @@ droplet: the public IP, and the front-door nginx (inside kannanware's `web` cont
 ports 80/443 and routes by domain name.
 
 Unlike keaasglobal (a static export served by `nginx:alpine`), this site runs the Next.js
-standalone Node server on port 3000, because the enquiry form posts to `/api/enquiry`, which
-sends the email server-side.
+standalone Node server on port 3000. The enquiry form does not go through it: the visitor's
+browser posts straight to a Google Apps Script web app that saves to a Google Sheet (see
+[integrations/google-sheets/README.md](integrations/google-sheets/README.md)).
 
 | | keaasglobal.com | ktsfinishingschool.com |
 | --- | --- | --- |
@@ -61,6 +62,10 @@ Optional public site details, as environment or repository **variables**:
 `NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING`, `NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING`.
 Each one renders on the site only when set; changing them needs a new deployment.
 
+**`NEXT_PUBLIC_LEADS_ENDPOINT`** (repository variable): the enquiry form's Google Apps Script
+web app URL. Without it the form opens the visitor's email app instead of saving to the sheet.
+Setup: [integrations/google-sheets/README.md](integrations/google-sheets/README.md).
+
 ## 2) First deployment — creates the container
 
 **Actions → Deploy to DigitalOcean → Run workflow** (on `main`), or push to `main`.
@@ -73,23 +78,10 @@ finishes green with *"No nginx route for it yet"*. Check on the droplet:
 docker ps --filter name=kts-web          # STATUS should say (healthy)
 ```
 
-The container must exist **before** step 5: nginx refuses to load a route whose upstream
+The container must exist **before** step 4: nginx refuses to load a route whose upstream
 container name doesn't resolve, which would block reloads for every site.
 
-## 3) Enquiry email settings (on the droplet)
-
-The site runs without this, but the enquiry form answers "couldn't send" until it is set:
-
-```bash
-cd /var/www/kts
-nano .env            # see .env.example: RESEND_API_KEY or SMTP_*, ENQUIRY_TO_EMAIL, ENQUIRY_FROM_EMAIL
-chmod 600 .env
-docker compose up -d --no-build web      # recreate kts-web so it reads .env
-```
-
-`.env` stays on the droplet only; deployments never overwrite it.
-
-## 4) DNS
+## 3) DNS
 
 At the registrar for `ktsfinishingschool.com`, replace the existing A records so both point at
 the same droplet IP the other sites use:
@@ -99,7 +91,7 @@ the same droplet IP the other sites use:
 
 Wait for propagation (`dig +short ktsfinishingschool.com` shows only `178.128.102.157`).
 
-## 5) Add an HTTP-only nginx route first (needed for the cert challenge)
+## 4) Add an HTTP-only nginx route first (needed for the cert challenge)
 
 Edit `nginx.conf` in the kannanwarerevamp repo and append this new `server` block (don't touch
 anything else in the file):
@@ -126,9 +118,6 @@ server {
 }
 ```
 
-`X-Forwarded-For $remote_addr` is deliberate: the enquiry rate limiter reads that header, so
-nginx must overwrite any value a client sends.
-
 kannanwarerevamp's `nginx.conf` is copied into its image, so deploy it the usual way (push to
 its `main`), then confirm:
 
@@ -140,7 +129,7 @@ docker compose exec web nginx -s reload
 
 Check `http://ktsfinishingschool.com` loads the site over plain HTTP.
 
-## 6) Issue the SSL certificate
+## 5) Issue the SSL certificate
 
 Reuses the `certbot` sidecar and shared `letsencrypt`/`certbot-webroot` volumes kannanware
 already has running:
@@ -151,9 +140,9 @@ docker compose exec certbot certbot certonly --webroot -w /var/www/certbot \
   -d ktsfinishingschool.com -d www.ktsfinishingschool.com
 ```
 
-## 7) Switch the nginx block to HTTPS
+## 6) Switch the nginx block to HTTPS
 
-Only after step 6 succeeded, replace the block from step 5 with these two blocks, and deploy
+Only after step 5 succeeded, replace the block from step 4 with these two blocks, and deploy
 kannanwarerevamp again:
 
 ```nginx
@@ -196,7 +185,7 @@ server {
 Renewal is automatic — the existing `certbot` sidecar's 12h renew loop and `web`'s 12h nginx
 reload already cover every cert in the shared `letsencrypt` volume, this one included.
 
-## 8) Verify
+## 7) Verify
 
 ```bash
 curl -I https://ktsfinishingschool.com

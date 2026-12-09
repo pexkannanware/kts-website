@@ -87,7 +87,15 @@ const nextConfig: NextConfig = {
     return legacyRedirects.map((r) => ({ ...r, permanent: true }));
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      /* HTML pages: revalidate on every visit, so a deploy (e.g. a changed enquiry form) shows
+         up immediately instead of browsers reusing the old page for hours. Hashed assets in
+         /_next/static keep their long-lived immutable caching; files with an extension
+         (robots.txt, images) are left alone. */
+      { source: "/", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      { source: "/:path((?!_next/|api/)[^.]+)", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

@@ -35,6 +35,12 @@ export const contact = {
   mapUrl: env("NEXT_PUBLIC_CAMPUS_MAP_URL"),
 };
 
+/**
+ * Where the enquiry form sends visitors (via their email app) if saving to the sheet fails,
+ * so no enquiry is lost. The public contact email wins when it is configured.
+ */
+export const enquiryFallbackEmail = contact.email ?? "info@ktsfinishingschool.com";
+
 export const socials = [
   { label: "LinkedIn", href: env("NEXT_PUBLIC_LINKEDIN_URL") },
   { label: "Instagram", href: env("NEXT_PUBLIC_INSTAGRAM_URL") },

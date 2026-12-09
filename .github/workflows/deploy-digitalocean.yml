@@ -29,7 +29,7 @@ jobs:
       PROXY_DIR: ${{ vars.DO_PROXY_DIR || '/var/www/s4hana-elevate/kannanwarerevamp' }}
       RELEASE: kts-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Validate deployment settings
         shell: bash
@@ -66,34 +66,36 @@ jobs:
 
       - name: Build production image
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://ktsfinishingschool.com' }}
-          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
-          NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
-          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
-          NEXT_PUBLIC_CAMPUS_ADDRESS: ${{ vars.NEXT_PUBLIC_CAMPUS_ADDRESS }}
-          NEXT_PUBLIC_CAMPUS_MAP_URL: ${{ vars.NEXT_PUBLIC_CAMPUS_MAP_URL }}
-          NEXT_PUBLIC_LINKEDIN_URL: ${{ vars.NEXT_PUBLIC_LINKEDIN_URL }}
-          NEXT_PUBLIC_INSTAGRAM_URL: ${{ vars.NEXT_PUBLIC_INSTAGRAM_URL }}
-          NEXT_PUBLIC_YOUTUBE_URL: ${{ vars.NEXT_PUBLIC_YOUTUBE_URL }}
-          NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING: ${{ vars.NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING }}
-          NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING: ${{ vars.NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING }}
-          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+          # All Actions variables as JSON. Public site settings are optional: only the ones set
+          # under Settings > Secrets and variables > Actions > Variables are passed to the build,
+          # so an unset one renders nothing (or keeps the Dockerfile default, e.g. the site URL).
+          ACTIONS_VARS: ${{ toJSON(vars) }}
         run: |
-          # Bare --build-arg NAME takes the value from the environment above.
-          docker build --pull --platform linux/amd64 \
-            --build-arg DEPLOY_REVISION="$GITHUB_SHA" \
-            --build-arg NEXT_PUBLIC_SITE_URL \
-            --build-arg NEXT_PUBLIC_CONTACT_EMAIL \
-            --build-arg NEXT_PUBLIC_CONTACT_PHONE \
-            --build-arg NEXT_PUBLIC_WHATSAPP_NUMBER \
-            --build-arg NEXT_PUBLIC_CAMPUS_ADDRESS \
-            --build-arg NEXT_PUBLIC_CAMPUS_MAP_URL \
-            --build-arg NEXT_PUBLIC_LINKEDIN_URL \
-            --build-arg NEXT_PUBLIC_INSTAGRAM_URL \
-            --build-arg NEXT_PUBLIC_YOUTUBE_URL \
-            --build-arg NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING \
-            --build-arg NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING \
-            --build-arg NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION \
+          set -euo pipefail
+          public_settings=(
+            NEXT_PUBLIC_SITE_URL
+            NEXT_PUBLIC_LEADS_ENDPOINT
+            NEXT_PUBLIC_CONTACT_EMAIL
+            NEXT_PUBLIC_CONTACT_PHONE
+            NEXT_PUBLIC_WHATSAPP_NUMBER
+            NEXT_PUBLIC_CAMPUS_ADDRESS
+            NEXT_PUBLIC_CAMPUS_MAP_URL
+            NEXT_PUBLIC_LINKEDIN_URL
+            NEXT_PUBLIC_INSTAGRAM_URL
+            NEXT_PUBLIC_YOUTUBE_URL
+            NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING
+            NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING
+            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+          )
+          build_args=(--build-arg "DEPLOY_REVISION=$GITHUB_SHA")
+          for name in "${public_settings[@]}"; do
+            value=$(jq -r --arg name "$name" '.[$name] // empty' <<< "$ACTIONS_VARS")
+            if [[ -n "$value" ]]; then
+              build_args+=(--build-arg "$name=$value")
+              echo "Build setting $name is set"
+            fi
+          done
+          docker build --pull --platform linux/amd64 "${build_args[@]}" \
             --tag "kts:$GITHUB_SHA" .
           docker save "kts:$GITHUB_SHA" | gzip > image.tar.gz
 

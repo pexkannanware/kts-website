@@ -17,14 +17,10 @@ services:
         NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING: ${NEXT_PUBLIC_FEATURE_BATCH_SCHEDULING:-}
         NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING: ${NEXT_PUBLIC_FEATURE_CALENDAR_BOOKING:-}
         NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+        NEXT_PUBLIC_LEADS_ENDPOINT: ${NEXT_PUBLIC_LEADS_ENDPOINT:-}
     image: kts:latest
     container_name: kts-web
     restart: unless-stopped
-    # Mail settings for the enquiry form (see .env.example). Optional so the site
-    # starts without it; the form answers 503 until it is filled in.
-    env_file:
-      - path: .env
-        required: false
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
       interval: 5s
