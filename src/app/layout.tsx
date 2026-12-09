@@ -51,7 +51,6 @@ export const metadata: Metadata = {
   category: "education",
   formatDetection: { telephone: true, email: true, address: true },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
-  googleVerification: "google-site-verification-code",
   openGraph: {
     type: "website",
     siteName: site.name,
