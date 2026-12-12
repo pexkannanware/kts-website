@@ -4,8 +4,8 @@ type Pillar = { icon: IconName; title: string; motto: string };
 
 /*
  * The five pillars as a classical temple in cool marble, trimmed in the brand
- * violet. Each column carries a numeral, icon, title and a short motto, and
- * links to its detail card further down the page.
+ * violet. Each column carries a numeral, icon, title and a short motto. Below
+ * the lg breakpoint titles run down the shaft and mottos move to a list.
  */
 
 const numerals = ["I", "II", "III", "IV", "V"];
@@ -82,7 +82,7 @@ const shading =
 
 export default function ApproachTemple({ pillars, inscription = "The KTS way" }: { pillars: Pillar[]; inscription?: string }) {
   return (
-    <figure className="relative mx-auto mt-14 max-w-5xl" aria-label="The five pillars of the KTS approach">
+    <figure className="relative mx-auto mt-14 max-w-6xl" aria-label="The five pillars of the KTS approach">
       <Defs />
 
       {/* Pediment */}
@@ -108,14 +108,10 @@ export default function ApproachTemple({ pillars, inscription = "The KTS way" }:
       <div className="mx-[3.5%] h-1.5 bg-[linear-gradient(#f3f2f8,#dcdbe7)] sm:h-2" />
 
       {/* Colonnade */}
-      <ol className="mx-[4.5%] grid grid-cols-5 gap-[2.5%]">
+      <ol className="mx-[4.5%] grid grid-cols-5 gap-[1.5%]">
         {pillars.map((p, i) => (
           <li key={p.title}>
-            <a
-              href={`#pillar-${i + 1}`}
-              aria-label={`Pillar ${i + 1}: ${p.title}`}
-              className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700"
-            >
+            <div className="group">
               <Capital />
               <div className="relative mx-[11%] overflow-hidden bg-[#f4f3f8]">
                 <div aria-hidden className={`absolute inset-0 ${flutes}`} />
@@ -127,21 +123,21 @@ export default function ApproachTemple({ pillars, inscription = "The KTS way" }:
 
                 <div className="relative flex h-56 flex-col items-center px-1 pt-4 text-center sm:h-60 sm:pt-5 md:h-60 lg:h-64 lg:pt-7">
                   <span className="font-serif text-xs font-semibold tracking-[0.2em] text-violet-700 sm:text-sm">{numerals[i]}</span>
-                  <span className="mt-2 hidden h-9 w-9 items-center justify-center rounded-full bg-white text-indigo shadow-[0_4px_14px_-4px_rgb(41_38_95/0.35)] ring-1 ring-violet-300 transition duration-300 group-hover:bg-violet-700 group-hover:text-white md:flex md:h-12 md:w-12 lg:mt-4">
+                  <span className="mt-2 hidden h-9 w-9 items-center justify-center rounded-full bg-white text-indigo shadow-[0_4px_14px_-4px_rgb(41_38_95/0.35)] ring-1 ring-violet-300 transition duration-300 group-hover:bg-violet-700 group-hover:text-white lg:mt-4 lg:flex lg:h-12 lg:w-12">
                     <Icon name={p.icon} size={22} />
                   </span>
-                  <span className="mt-3 h-px w-5 bg-violet-300 md:mt-4 md:w-8" />
-                  <span aria-hidden className="mt-3 rotate-180 font-serif text-[0.8rem] font-semibold tracking-[0.12em] text-indigo [writing-mode:vertical-rl] sm:text-sm md:hidden">
+                  <span className="mt-3 h-px w-5 bg-violet-300 lg:mt-4 lg:w-8" />
+                  <span aria-hidden className="mt-3 rotate-180 font-serif text-[0.8rem] font-semibold tracking-[0.12em] text-indigo [writing-mode:vertical-rl] sm:text-sm lg:hidden">
                     {p.title}
                   </span>
-                  <h3 className="mt-3 hidden px-1 font-serif text-[0.95rem] font-semibold leading-tight text-indigo md:block lg:text-[1.1rem]">
+                  <h3 className="mt-3 hidden font-serif text-[0.9rem] font-semibold leading-tight tracking-normal text-indigo lg:block xl:text-[1.05rem]">
                     {p.title}
                   </h3>
                   <p className="mt-2 hidden px-1 text-[0.8rem] italic leading-snug text-[#4a4866] lg:block">{p.motto}</p>
                 </div>
               </div>
               <Base />
-            </a>
+            </div>
           </li>
         ))}
       </ol>
@@ -153,7 +149,19 @@ export default function ApproachTemple({ pillars, inscription = "The KTS way" }:
       <div className="h-[3px] bg-[linear-gradient(90deg,#5a43c9,#8068e8,#5a43c9)]" />
       <div aria-hidden className="mx-auto mt-1 h-6 w-[96%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(41_38_95/0.22),transparent)] blur-sm" />
 
-      <figcaption className="mt-4 text-center text-sm text-muted">Select a pillar to read how it works in class.</figcaption>
+      {/* Mottos, where the columns are too narrow to carry them */}
+      <ol className="mt-6 divide-y divide-line lg:hidden">
+        {pillars.map((p, i) => (
+          <li key={p.title} className="flex items-center gap-4 py-3.5">
+            <span aria-hidden className="w-6 shrink-0 text-center font-serif text-sm font-semibold text-violet-700">{numerals[i]}</span>
+            <Icon name={p.icon} size={24} className="text-indigo" />
+            <div>
+              <h3 className="font-serif text-lg font-semibold leading-tight text-indigo">{p.title}</h3>
+              <p className="text-base text-body">{p.motto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </figure>
   );
 }

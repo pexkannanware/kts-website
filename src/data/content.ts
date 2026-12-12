@@ -220,39 +220,44 @@ export const transformationJourney = {
 
 /* ---------------- Our approach ---------------- */
 
-export const approachPillars: { icon: IconName; title: string; motto: string; body: string; examples: string[] }[] = [
+/** The five pillars of KTS, shown on the temple. */
+export const ktsPillars: { icon: IconName; title: string; motto: string }[] = [
+  { icon: "layers", title: "Domain", motto: "Know your field in depth" },
+  { icon: "sap", title: "Technology", motto: "Use the tools of modern work" },
+  { icon: "building", title: "Industry", motto: "See how business really runs" },
+  { icon: "career", title: "Professionalism", motto: "Earn trust through conduct" },
+  { icon: "shield", title: "Value system", motto: "Do what is right, every time" },
+];
+
+/** How the pillars are taught. */
+export const teachingMethods: { icon: IconName; title: string; body: string; examples: string[] }[] = [
   {
     icon: "practical",
     title: "Practical training",
-    motto: "Learn by doing",
     body: "Every concept is followed by practice. You work through exercises and guided tasks with a trainer beside you, not a video.",
     examples: ["Guided SAP system tasks", "Speaking and writing exercises", "Real business case studies"],
   },
   {
     icon: "simulation",
     title: "Simulations",
-    motto: "Rehearse the real thing",
     body: "You rehearse the situations you will face at work — in a safe room where mistakes are part of learning.",
     examples: ["Mock interviews and group discussions", "Mock meetings and role-plays", "Team and leadership simulations"],
   },
   {
     icon: "project",
     title: "Projects",
-    motto: "Build something whole",
     body: "You apply what you learn to a complete piece of work, then document and present it.",
     examples: ["Capstone business-process projects", "Applied low-code builds", "Project presentations"],
   },
   {
     icon: "feedback",
     title: "Feedback",
-    motto: "Guidance while it matters",
     body: "Trainers observe your practice and give specific, constructive feedback while it can still change the outcome.",
     examples: ["Trainer feedback in every session", "Peer feedback", "Self-reflection and an individual learning plan"],
   },
   {
     icon: "assessment",
     title: "Assessment",
-    motto: "Progress you can see",
     body: "Progress is measured, not assumed. You see where you started, where you are and what to work on next.",
     examples: ["Practical and conceptual assessments", "Recorded presentations", "Before-and-after evaluations"],
   },

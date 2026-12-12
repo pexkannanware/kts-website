@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { approachPillars, classroomMoments, learningCycle } from "@/data/content";
+import { classroomMoments, ktsPillars, learningCycle, teachingMethods } from "@/data/content";
 import { photos } from "@/images";
 import CtaBand from "@/components/sections/CtaBand";
 import PageHero from "@/components/sections/PageHero";
@@ -32,15 +32,16 @@ export default function ApproachPage() {
       <Section tone="light">
         <Container>
           <SectionHeading kicker="Five pillars" title="How every KTS course is built." />
-          <ApproachTemple pillars={approachPillars} />
-          <ol className="mt-16 space-y-5">
-            {approachPillars.map((p, i) => (
-              <li key={p.title} id={`pillar-${i + 1}`} className="scroll-mt-28 grid gap-6 rounded-2xl border border-line bg-white p-7 md:grid-cols-12 md:items-center lg:p-9">
+          <ApproachTemple pillars={ktsPillars} />
+          <h3 className="mt-16 text-[clamp(1.6rem,3vw,2.1rem)] text-indigo">How we teach them.</h3>
+          <ol className="mt-8 space-y-5">
+            {teachingMethods.map((p, i) => (
+              <li key={p.title} className="grid gap-6 rounded-2xl border border-line bg-white p-7 md:grid-cols-12 md:items-center lg:p-9">
                 <div className="flex items-center gap-5 md:col-span-4">
                   <IconTile name={p.icon} />
                   <div>
-                    <p className="text-base text-muted">Pillar {i + 1}</p>
-                    <h3 className="text-[1.6rem] text-indigo">{p.title}</h3>
+                    <p className="text-base text-muted">Method {i + 1}</p>
+                    <h4 className="font-serif text-[1.6rem] font-bold leading-tight tracking-tight text-indigo">{p.title}</h4>
                   </div>
                 </div>
                 <p className="text-lg text-body md:col-span-4">{p.body}</p>
