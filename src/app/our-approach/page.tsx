@@ -3,6 +3,7 @@ import { approachPillars, classroomMoments, learningCycle } from "@/data/content
 import { photos } from "@/images";
 import CtaBand from "@/components/sections/CtaBand";
 import PageHero from "@/components/sections/PageHero";
+import ApproachTemple from "@/components/sections/ApproachTemple";
 import { IconTile } from "@/components/ui/Icon";
 import { Check, Container, Section, SectionHeading } from "@/components/ui/primitives";
 import { pageMetadata } from "@/lib/seo";
@@ -31,9 +32,10 @@ export default function ApproachPage() {
       <Section tone="light">
         <Container>
           <SectionHeading kicker="Five pillars" title="How every KTS course is built." />
-          <ol className="mt-12 space-y-5">
+          <ApproachTemple pillars={approachPillars} />
+          <ol className="mt-16 space-y-5">
             {approachPillars.map((p, i) => (
-              <li key={p.title} className="grid gap-6 rounded-2xl border border-line bg-white p-7 md:grid-cols-12 md:items-center lg:p-9">
+              <li key={p.title} id={`pillar-${i + 1}`} className="scroll-mt-28 grid gap-6 rounded-2xl border border-line bg-white p-7 md:grid-cols-12 md:items-center lg:p-9">
                 <div className="flex items-center gap-5 md:col-span-4">
                   <IconTile name={p.icon} />
                   <div>
