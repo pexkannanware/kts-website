@@ -111,33 +111,27 @@ export default function ApproachTemple({ pillars, inscription = "The KTS way" }:
       <ol className="mx-[4.5%] grid grid-cols-5 gap-[1.5%]">
         {pillars.map((p, i) => (
           <li key={p.title}>
-            <div className="group">
-              <Capital />
-              <div className="relative mx-[11%] overflow-hidden bg-[#f4f3f8]">
-                <div aria-hidden className={`absolute inset-0 ${flutes}`} />
-                <div aria-hidden className={`absolute inset-0 ${shading}`} />
-                <div
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 h-full bg-[linear-gradient(180deg,rgb(128_104_232/0)_40%,rgb(128_104_232/0.14))] opacity-0 transition duration-500 group-hover:opacity-100"
-                />
+            <Capital />
+            <div className="relative mx-[11%] overflow-hidden bg-[#f4f3f8]">
+              <div aria-hidden className={`absolute inset-0 ${flutes}`} />
+              <div aria-hidden className={`absolute inset-0 ${shading}`} />
 
-                <div className="relative flex h-56 flex-col items-center px-1 pt-4 text-center sm:h-60 sm:pt-5 md:h-60 lg:h-64 lg:pt-7">
-                  <span className="font-serif text-xs font-semibold tracking-[0.2em] text-violet-700 sm:text-sm">{numerals[i]}</span>
-                  <span className="mt-2 hidden h-9 w-9 items-center justify-center rounded-full bg-white text-indigo shadow-[0_4px_14px_-4px_rgb(41_38_95/0.35)] ring-1 ring-violet-300 transition duration-300 group-hover:bg-violet-700 group-hover:text-white lg:mt-4 lg:flex lg:h-12 lg:w-12">
-                    <Icon name={p.icon} size={22} />
-                  </span>
-                  <span className="mt-3 h-px w-5 bg-violet-300 lg:mt-4 lg:w-8" />
-                  <span aria-hidden className="mt-3 rotate-180 font-serif text-[0.8rem] font-semibold tracking-[0.12em] text-indigo [writing-mode:vertical-rl] sm:text-sm lg:hidden">
-                    {p.title}
-                  </span>
-                  <h3 className="mt-3 hidden font-serif text-[0.9rem] font-semibold leading-tight tracking-normal text-indigo lg:block xl:text-[1.05rem]">
-                    {p.title}
-                  </h3>
-                  <p className="mt-2 hidden px-1 text-[0.8rem] italic leading-snug text-[#4a4866] lg:block">{p.motto}</p>
-                </div>
+              <div className="relative flex h-56 flex-col items-center px-1 pt-4 text-center sm:h-60 sm:pt-5 md:h-60 lg:h-64 lg:pt-7">
+                <span className="font-serif text-xs font-semibold tracking-[0.2em] text-violet-700 sm:text-sm">{numerals[i]}</span>
+                <span className="mt-2 hidden h-9 w-9 items-center justify-center rounded-full bg-violet-700 text-white shadow-[0_4px_14px_-4px_rgb(41_38_95/0.35)] ring-1 ring-violet-300 lg:mt-4 lg:flex lg:h-12 lg:w-12">
+                  <Icon name={p.icon} size={22} />
+                </span>
+                <span className="mt-3 h-px w-5 bg-violet-300 lg:mt-4 lg:w-8" />
+                <span aria-hidden className="mt-3 rotate-180 font-serif text-[0.8rem] font-semibold tracking-[0.12em] text-indigo [writing-mode:vertical-rl] sm:text-sm lg:hidden">
+                  {p.title}
+                </span>
+                <h3 className="mt-3 hidden font-serif text-[0.9rem] font-semibold leading-tight tracking-normal text-indigo lg:block xl:text-[1.05rem]">
+                  {p.title}
+                </h3>
+                <p className="mt-2 hidden px-1 text-[0.8rem] italic leading-snug text-[#4a4866] lg:block">{p.motto}</p>
               </div>
-              <Base />
             </div>
+            <Base />
           </li>
         ))}
       </ol>
@@ -154,7 +148,9 @@ export default function ApproachTemple({ pillars, inscription = "The KTS way" }:
         {pillars.map((p, i) => (
           <li key={p.title} className="flex items-center gap-4 py-3.5">
             <span aria-hidden className="w-6 shrink-0 text-center font-serif text-sm font-semibold text-violet-700">{numerals[i]}</span>
-            <Icon name={p.icon} size={24} className="text-indigo" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-700 text-white">
+              <Icon name={p.icon} size={22} />
+            </span>
             <div>
               <h3 className="font-serif text-lg font-semibold leading-tight text-indigo">{p.title}</h3>
               <p className="text-base text-body">{p.motto}</p>
